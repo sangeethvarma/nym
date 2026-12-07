@@ -39,6 +39,7 @@ State is saved on every keypress in `~/.local/share/nym/<list>.db` (SQLite; `$NY
 | | |
 |---|---|
 | bucket keys (`y` `m` `n` by default) | move the item |
+| `ctrl+n` / `ctrl+p` | cursor down / up in the focused list (`alt+n` / `alt+p` too, where the terminal sends Alt) |
 | `space` / `l` | later: send to the back of the queue |
 | `u` | undo (moves, skips, and the round change they caused) |
 | `e` / `t` | edit notes / tags |

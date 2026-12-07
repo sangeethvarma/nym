@@ -216,11 +216,11 @@ async def test_alt_n_and_alt_p_move_the_cursor_up_and_down():
     async with app.run_test(size=(140, 40)) as pilot:
         await pilot.pause()
         assert app.cur["key"] == "extras/app1"
-        await pilot.press("alt+p", "alt+p")              # down, down
+        await pilot.press("alt+n", "alt+n")              # next, next
         assert app.cur["key"] == "extras/app3"
-        await pilot.press("alt+n")                        # up
+        await pilot.press("alt+p")                        # previous
         assert app.cur["key"] == "extras/app2"
-        await pilot.press("s", "alt+p", "enter")          # sort dialog: down one -> Title A→Z
+        await pilot.press("s", "alt+n", "enter")          # sort dialog: down one -> Title A→Z
         assert app.store.view.sort == "title"
 
 
@@ -233,7 +233,7 @@ async def test_key_probe_reports_keys():
         assert "key='alt+n'" in lines[0] and "key='x'" in lines[1]
 
 
-@pytest.mark.parametrize("up,down", [("alt+n", "alt+p"), ("ctrl+n", "ctrl+p")])
+@pytest.mark.parametrize("down,up", [("alt+n", "alt+p"), ("ctrl+n", "ctrl+p")])   # n = next, p = previous
 async def test_cursor_keys_work_on_main_screen_and_in_dialogs(up, down):
     app = NymApp(store(4), "t")
     async with app.run_test(size=(140, 40)) as pilot:

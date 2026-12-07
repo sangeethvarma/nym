@@ -29,8 +29,8 @@ def colour(name: str) -> str:
 
 # ---------------------------------------------------------------- modals
 class _Modal(ModalScreen):
-    BINDINGS = [Binding("alt+n,ctrl+n", "cursor_up", "Up", show=False),
-                Binding("alt+p,ctrl+p", "cursor_down", "Down", show=False)]
+    BINDINGS = [Binding("alt+n,ctrl+n", "cursor_down", "Down", show=False),
+                Binding("alt+p,ctrl+p", "cursor_up", "Up", show=False)]
     DEFAULT_CSS = """
     _Modal { align: center middle; }
     _Modal > Vertical { width: 70; max-width: 90%; height: auto; max-height: 85%;
@@ -260,8 +260,8 @@ class NymApp(App):
         Binding("escape", "focus_queue", "Queue", show=False),
         Binding("q", "quit", "Quit"),
         # Alt is stripped by some terminal setups (it arrives as a bare letter), so Ctrl works too.
-        Binding("alt+n,ctrl+n", "cursor_up", "Up", show=False),
-        Binding("alt+p,ctrl+p", "cursor_down", "Down", show=False),
+        Binding("alt+n,ctrl+n", "cursor_down", "Down", show=False),
+        Binding("alt+p,ctrl+p", "cursor_up", "Up", show=False),
     ]
     ENABLE_COMMAND_PALETTE = False   # ctrl+p is ours; the palette is of no use here
     # Actions defined by nym.  Everything else (Tab, focus, scrolling, the
