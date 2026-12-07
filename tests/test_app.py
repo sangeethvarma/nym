@@ -172,3 +172,53 @@ async def test_link_opens_via_key_and_via_mouse_click(monkeypatch):
         await pilot.click("#cardbody", offset=(len("Homepage: ") + 5, 4))
         await app.workers.wait_for_complete()
         assert opened == ["https://example.org/1"] * 2
+
+
+async def test_tab_cycles_every_pane_even_with_empty_buckets():
+    app = NymApp(store(3), "t")
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        seen = [app.focused.id]
+        for _ in range(6):
+            await pilot.press("tab")
+            seen.append(app.focused.id)
+        assert seen == ["queue", "card", "b-yes", "b-maybe", "b-no", "queue", "card"]   # wraps round
+        await pilot.press("shift+tab")
+        assert app.focused.id == "queue"
+        await pilot.press("shift+tab")
+        assert app.focused.id == "b-no"                   # backwards wraps too
+
+
+@pytest.mark.parametrize("key", ["f", "t", "s", "e"])
+async def test_tab_works_inside_dialogs_and_bucket_keys_still_dont_leak(key):
+    s = store(3)
+    s.set_status("extras/app1", "installed"); s.set_status("extras/app2", "not installed")
+    s.set_tags("extras/app1", ["a"])
+    app = NymApp(s, "t")
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.press(key)
+        assert app.screen.is_modal
+        before = app.focused
+        await pilot.press("tab")
+        moved = app.focused is not before
+        if key == "f":                       # statuses list -> tags list -> text box
+            assert moved and len({type(app.focused).__name__}) == 1
+            seen = {id(app.focused)}
+            for _ in range(3):
+                await pilot.press("tab"); seen.add(id(app.focused))
+            assert len(seen) == 3
+        await pilot.press("escape")
+        assert s.counts() == {"queue": 3, "yes": 0, "maybe": 0, "no": 0}
+
+
+async def test_alt_n_and_alt_p_move_the_cursor_up_and_down():
+    app = NymApp(store(4), "t")
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        assert app.cur["key"] == "extras/app1"
+        await pilot.press("alt+p", "alt+p")              # down, down
+        assert app.cur["key"] == "extras/app3"
+        await pilot.press("alt+n")                        # up
+        assert app.cur["key"] == "extras/app2"
+        await pilot.press("s", "alt+p", "enter")          # sort dialog: down one -> Title A→Z
+        assert app.store.view.sort == "title"

@@ -29,12 +29,26 @@ def colour(name: str) -> str:
 
 # ---------------------------------------------------------------- modals
 class _Modal(ModalScreen):
+    BINDINGS = [Binding("alt+n", "cursor_up", "Up", show=False),
+                Binding("alt+p", "cursor_down", "Down", show=False)]
     DEFAULT_CSS = """
     _Modal { align: center middle; }
     _Modal > Vertical { width: 70; max-width: 90%; height: auto; max-height: 85%;
                         border: round $accent; background: $surface; padding: 1 2; }
     _Modal Label.hint { color: $text-muted; margin-top: 1; }
     """
+
+    def action_cursor_up(self) -> None:
+        _move_cursor(self.focused, "up")
+
+    def action_cursor_down(self) -> None:
+        _move_cursor(self.focused, "down")
+
+
+def _move_cursor(widget, step: str) -> None:
+    fn = getattr(widget, f"action_cursor_{step}", None)
+    if fn:
+        fn()
 
 
 class Confirm(_Modal):
@@ -245,7 +259,14 @@ class NymApp(App):
         Binding("H", "history", "History", show=False),
         Binding("escape", "focus_queue", "Queue", show=False),
         Binding("q", "quit", "Quit"),
+        Binding("alt+n", "cursor_up", "Up", show=False),
+        Binding("alt+p", "cursor_down", "Down", show=False),
     ]
+    # Actions defined by nym.  Everything else (Tab, focus, scrolling, the
+    # command palette ...) belongs to Textual and must never be gated here.
+    OWN_ACTIONS = {"skip", "undo", "notes", "tags", "filter", "sort", "open_link", "recall",
+                   "refresh_status", "history", "focus_queue", "move", "act", "open_url"}
+    NEEDS_ITEM = {"skip", "notes", "tags", "recall", "move", "act", "open_link"}
 
     def __init__(self, store: Store, name: str = "list"):
         super().__init__()
@@ -475,12 +496,12 @@ class NymApp(App):
 
     # ------------------------------------------------------ gating
     def check_action(self, action: str, parameters: tuple) -> bool | None:
-        if self.screen.is_modal:
+        if action not in self.OWN_ACTIONS:
+            return True
+        if self.screen.is_modal:          # bucket keys must not fire under a dialog
             return False
         cur = self.cur
-        if action in ("quit", "undo", "filter", "sort", "history", "focus_queue", "refresh_status", "open_url"):
-            return True
-        if cur is None:
+        if action in self.NEEDS_ITEM and cur is None:
             return False
         if action == "skip":
             return cur["bucket"] == QUEUE
@@ -525,6 +546,12 @@ class NymApp(App):
             return
         self.reload()
         self.notify(f"Undid {ev['kind']} of {ev['key']}.")
+
+    def action_cursor_up(self) -> None:
+        _move_cursor(self.focused, "up")
+
+    def action_cursor_down(self) -> None:
+        _move_cursor(self.focused, "down")
 
     def action_focus_queue(self) -> None:
         self.query_one("#queue").focus()
