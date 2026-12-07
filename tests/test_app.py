@@ -231,3 +231,26 @@ async def test_key_probe_reports_keys():
         await pilot.press("alt+n", "x")
         lines = [str(l.text) for l in app.query_one("#log").lines]
         assert "key='alt+n'" in lines[0] and "key='x'" in lines[1]
+
+
+@pytest.mark.parametrize("up,down", [("alt+n", "alt+p"), ("ctrl+n", "ctrl+p")])
+async def test_cursor_keys_work_on_main_screen_and_in_dialogs(up, down):
+    app = NymApp(store(4), "t")
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.pause()
+        await pilot.press(down, down)
+        assert app.cur["key"] == "extras/app3"
+        await pilot.press(up)
+        assert app.cur["key"] == "extras/app2"
+        await pilot.press("s", down, "enter")             # inside a dialog
+        assert app.store.view.sort == "title"
+        assert app.store.counts()["queue"] == 4           # nothing was sorted by accident
+
+
+async def test_ctrl_p_opens_no_command_palette_and_escape_closes_dialogs():
+    app = NymApp(store(2), "t")
+    async with app.run_test(size=(140, 40)) as pilot:
+        await pilot.press("ctrl+p")
+        assert not app.screen.is_modal
+        await pilot.press("f", "escape")
+        assert not app.screen.is_modal

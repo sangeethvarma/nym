@@ -15,6 +15,7 @@ from textual.widgets import Footer, Header, RichLog
 
 
 class KeyProbe(App):
+    ENABLE_COMMAND_PALETTE = False
     TITLE = "nym keys"
     SUB_TITLE = "press keys; ctrl+q or ctrl+c quits"
     BINDINGS = [Binding("ctrl+q", "quit", "Quit"), Binding("ctrl+c", "quit", "Quit", show=False)]
@@ -34,5 +35,6 @@ class KeyProbe(App):
         self._last = now
         self.query_one(RichLog).write(
             f"key={e.key!r:18} character={e.character!r:8} +{gap:6.0f} ms   aliases={e.aliases}")
-        e.stop()
-        e.prevent_default()
+        if e.key not in ("ctrl+q", "ctrl+c"):   # let the quit bindings through
+            e.stop()
+            e.prevent_default()
