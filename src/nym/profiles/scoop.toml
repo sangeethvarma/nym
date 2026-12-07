@@ -1,0 +1,66 @@
+name = "scoop"
+description = "Scoop apps from bucket manifests. Install/uninstall go through powershell.exe (WSL interop)."
+recycle = "maybe"
+
+[[buckets]]
+name = "yes"
+key = "y"
+colour = "green"
+
+[[buckets]]
+name = "maybe"
+key = "m"
+colour = "yellow"
+
+[[buckets]]
+name = "no"
+key = "n"
+colour = "red"
+
+[card]
+title = "{title}"
+summary = "description"
+
+[[card.fields]]
+label = "Homepage"
+path = "homepage"
+link = true
+
+[[card.fields]]
+label = "Version"
+path = "version"
+
+[[card.fields]]
+label = "License"
+path = "license"
+
+[[card.fields]]
+label = "Bucket"
+path = "bucket"
+
+[[card.fields]]
+label = "ARM64"
+path = "arm64"
+
+[status]
+list_command = ["powershell.exe", "-NoProfile", "-Command", "scoop list | ForEach-Object { $_.Name }"]
+match = "{title}"
+present = "installed"
+absent = "not installed"
+
+[[actions]]
+name = "Install"
+key = "i"
+run = ["powershell.exe", "-NoProfile", "-Command", "scoop install {details.bucket}/{title}"]
+when_status = ["not installed"]
+confirm = true
+then_move = "yes"
+refresh_status = true
+
+[[actions]]
+name = "Uninstall"
+key = "U"
+run = ["powershell.exe", "-NoProfile", "-Command", "scoop uninstall {title}"]
+when_status = ["installed"]
+confirm = true
+refresh_status = true

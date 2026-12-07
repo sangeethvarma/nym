@@ -1,16 +1,32 @@
 [project]
 name = "nym"
-version = "0.3.0"
-description = "No, Yes, Maybe?"
+version = "0.4.0"
+description = "Sort any list into buckets (yes / no / maybe by default) in the terminal."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = [
-    "click>=8.1.8",
-    "pyperclip>=1.9.0",
-    "textual>=3.1.0",
+    "click>=8.1",
+    "textual>=3.0",
 ]
+
+[project.scripts]
+nym = "nym.cli:main"
 
 [dependency-groups]
 dev = [
-    "textual-dev>=1.7.0",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nym"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
+testpaths = ["tests"]

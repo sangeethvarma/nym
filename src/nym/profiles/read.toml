@@ -1,0 +1,28 @@
+name = "read"
+description = "Sources to read, skip or maybe."
+recycle = "maybe"
+
+[[buckets]]
+name = "read"
+key = "g"
+colour = "green"
+label = "Read"
+
+[[buckets]]
+name = "maybe"
+key = "m"
+colour = "yellow"
+
+[[buckets]]
+name = "skip"
+key = "n"
+colour = "red"
+label = "Don't"
+
+[card]
+summary = "description"
+
+[[card.fields]]
+label = "Link"
+path = "url"
+link = true
