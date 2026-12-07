@@ -1,0 +1,30 @@
+name = "keep-trash"
+description = "Bookmarks (or anything) to keep or trash. 'Later' items come back next round."
+recycle = "later"
+
+[[buckets]]
+name = "keep"
+key = "k"
+colour = "green"
+
+[[buckets]]
+name = "later"
+key = "m"
+colour = "yellow"
+
+[[buckets]]
+name = "trash"
+key = "d"
+colour = "red"
+
+[card]
+title = "{title}"
+
+[[card.fields]]
+label = "URL"
+path = "url"
+link = true
+
+[[card.fields]]
+label = "Folder"
+path = "folder"
