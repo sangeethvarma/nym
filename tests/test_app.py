@@ -222,3 +222,12 @@ async def test_alt_n_and_alt_p_move_the_cursor_up_and_down():
         assert app.cur["key"] == "extras/app2"
         await pilot.press("s", "alt+p", "enter")          # sort dialog: down one -> Title A→Z
         assert app.store.view.sort == "title"
+
+
+async def test_key_probe_reports_keys():
+    from nym.keys import KeyProbe
+    app = KeyProbe()
+    async with app.run_test() as pilot:
+        await pilot.press("alt+n", "x")
+        lines = [str(l.text) for l in app.query_one("#log").lines]
+        assert "key='alt+n'" in lines[0] and "key='x'" in lines[1]

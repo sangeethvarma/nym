@@ -127,6 +127,13 @@ def import_cmd(name, source, args, profile_ref):
     click.echo(f"Sort with:  nym {slug(name)}")
 
 
+@main.command("keys")
+def keys_cmd():
+    """Show which key events your terminal sends (to debug key bindings)."""
+    from .keys import KeyProbe
+    KeyProbe().run()
+
+
 @main.command("profiles")
 def profiles_cmd():
     """List available profiles."""
